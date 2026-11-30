@@ -36,19 +36,16 @@ Se propone **BB-RCA**, que elimina esa dependencia con tres cambios acumulables:
 
 ---
 
-## 2. Contenido
+## 2. Contenido del repositorio
 
-```
-proyecto/
-├── python/
-│   └── AnexoA_BBRCA_AndreEscobar.py   # único archivo de código (Anexo A)
-├── out/                               # se crea solo: resultados (.npz, .json)
-└── latex/                             # se crea solo: figuras (figs3/) y tablas (tabs3/)
-```
+| Archivo | Descripción |
+|---|---|
+| `2602755_PF_FCI_Andres_Escobar.pdf` | Informe técnico del proyecto (artículo, 13 páginas). |
+| `AnexoA_BBRCA_AndreEscobar.py` | Anexo A: todo el código en un solo archivo (funciones de prueba, redes, variantes R/C/A, evolución diferencial, experimentos, estadística, tablas, figuras y pruebas). |
+| `index.html` | Presentación técnica interactiva del proyecto (se abre con el navegador). |
+| `README.md` | Esta guía. |
 
-El Anexo A contiene en un solo archivo: funciones de prueba, redes, variantes R/C/A, núcleo de evolución diferencial, experimentos, estadística, tablas, figuras y pruebas del motor.
-
-> **Importante:** el script guarda los resultados en carpetas hermanas de la carpeta donde está el `.py` (`../out` y `../latex`). Por eso conviene dejarlo dentro de una carpeta `python/`, como arriba.
+> **Importante:** el script guarda sus resultados en carpetas hermanas de la carpeta donde está el `.py` (`../out` y `../latex`). Por eso, para no ensuciar el repositorio, se recomienda ejecutarlo desde una carpeta de trabajo como se indica en la sección 4.
 
 ---
 
@@ -67,7 +64,20 @@ No requiere GPU ni conexión a internet. Usa 2 procesos en paralelo.
 
 ## 4. Cómo reproducir
 
-Desde la carpeta `python/`:
+### 4.1 Preparar la carpeta de trabajo
+
+```bash
+git clone https://github.com/ajulescobar/<nombre-del-repositorio>.git
+cd <nombre-del-repositorio>
+
+mkdir -p ejecucion/python
+cp AnexoA_BBRCA_AndreEscobar.py ejecucion/python/
+cd ejecucion/python
+```
+
+Los resultados quedarán en `ejecucion/out/` (datos `.npz` y `.json`) y `ejecucion/latex/` (figuras `figs3/` y tablas `tabs3/`), ambas creadas automáticamente.
+
+### 4.2 Ejecutar
 
 ```bash
 # 1) Verificar que el motor funciona (≈ 2 s)
