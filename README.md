@@ -138,5 +138,3 @@ Configuraciones disponibles en `b.CF`: `DE, SW, SW-Best, SF, BB, BB-R, BB-RC, BB
 ## 6. Cita
 
 > Llanos-Mosquera, J. M., et al. (2022). Algoritmos evolutivos guiados por redes complejas (artículo base de esta reproducción).
-
-Verifique la referencia completa en el artículo PDF del proyecto.
