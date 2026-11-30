@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB-RCA | Escobar | FCI Univalle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1f; --panel:#111a33; --panel2:#17213f; --line:#26335a;
+  --tx:#e8edfb; --mut:#9aa8cf; --dim:#6b7aa6;
+  --bb:#60a5fa; --R:#4ade80; --C:#a78bfa; --A:#fb923c; --ok:#34d399; --bad:#f87171; --warn:#fbbf24; --teal:#2dd4bf;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(12px,1.12vw,23px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+body{background:radial-gradient(1200px 600px at 8% -10%,#1a2750 0,transparent 60%),radial-gradient(900px 500px at 100% 110%,#24174a 0,transparent 55%),var(--bg)}
+button{font-family:inherit}
+.app{height:100vh;min-height:560px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:1rem;padding:.55rem 1.3rem;border-bottom:1px solid var(--line);background:rgba(10,15,31,.75)}
+.brand{font-weight:700;font-size:1.25rem;letter-spacing:.2px}
+.brand b{color:var(--teal)}
+.brand small{margin-left:.7rem;font-weight:400;color:var(--dim);font-size:.8rem}
+.sp{flex:1}
+.clock{font-size:1.4rem;color:var(--teal);font-weight:500}
+.topbar{height:3px;background:var(--line)}
+.topbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--A))}
+
+.frame{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr .95fr 1fr;gap:.9rem;padding:.9rem 1.2rem}
+@media(max-width:1000px){.frame{grid-template-columns:1fr;overflow:auto}.app{height:auto}}
+.col{min-height:0;min-width:0;position:relative}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:1rem}
+
+/* ---------- Columna A ---------- */
+.colA{display:flex;flex-direction:column;gap:.7rem;padding:.9rem 1rem}
+.kpi{display:flex;align-items:center;gap:1rem}
+.pills{display:flex;gap:.35rem}
+.pl{width:2.2rem;height:2.2rem;border-radius:.6rem;border:1.5px solid var(--line);color:var(--dim);display:flex;align-items:center;justify-content:center;font-weight:700;transition:all .6s}
+.pl.on.R{background:var(--R);border-color:var(--R);color:#06260f;box-shadow:0 0 18px rgba(74,222,128,.45)}
+.pl.on.C{background:var(--C);border-color:var(--C);color:#1b1040;box-shadow:0 0 18px rgba(167,139,250,.45)}
+.pl.on.A{background:var(--A);border-color:var(--A);color:#2b1300;box-shadow:0 0 18px rgba(251,146,60,.5)}
+.vname{font-size:1.05rem;color:var(--mut);flex:1;line-height:1.15}
+.vname b{display:block;color:var(--tx);font-size:1.25rem}
+.kn{font-size:3.2rem;font-weight:700;line-height:1;letter-spacing:-1px;text-align:right}
+.kn small{font-size:1rem;color:var(--mut);font-weight:400;display:block;letter-spacing:0;margin-top:.15rem}
+.kd{font-size:1.05rem;font-weight:700;margin-left:.4rem}
+.views{position:relative;flex:1;min-height:12rem}
+.view{position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none}
+.view.on{opacity:1}
+.bars{height:100%;display:grid;grid-template-rows:repeat(8,1fr);gap:.28rem}
+.br{display:grid;grid-template-columns:7.2rem 1fr 6rem;gap:.55rem;align-items:center}
+.br .lb{text-align:right;color:var(--mut);font-size:.92rem}
+.track{position:relative;height:100%;max-height:1.55rem;background:#0b1226;border:1px solid var(--line);border-radius:.45rem;overflow:visible}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:.4rem;transition:width 1.4s cubic-bezier(.22,.9,.25,1),background .8s}
+.ghost{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.75;transition:left .01s}
+.br .val{font-size:1rem;font-weight:700;white-space:nowrap}
+.br .val em{font-style:normal;font-size:.78rem;margin-left:.3rem}
+.up{color:var(--ok)}.dn{color:var(--bad)}.eq0{color:var(--dim)}
+.legendA{font-size:.78rem;color:var(--dim);display:flex;gap:1rem;margin-top:-.2rem}
+.legendA i{display:inline-block;width:2px;height:.8rem;background:#fff;vertical-align:-2px;margin-right:.35rem}
+/* claims */
+.claims{height:100%;display:grid;grid-template-rows:auto repeat(6,1fr);gap:.4rem}
+.ctr{display:flex;align-items:baseline;gap:.6rem}
+.ctr b{font-size:2.6rem;line-height:1;color:var(--teal)}
+.ctr span{color:var(--mut);font-size:1rem}
+.cl{display:grid;grid-template-columns:1.8rem 1fr 6.2rem;align-items:center;gap:.5rem;padding:.3rem .7rem;background:#0d1530;border:1px solid var(--line);border-radius:.6rem;opacity:.25;transition:all .6s}
+.cl.show{opacity:1}
+.cl .n{color:var(--dim);font-weight:700}
+.cl .t{font-size:.98rem}
+.cl .s{text-align:center;font-weight:700;font-size:.9rem;border-radius:.4rem;padding:.2rem 0;opacity:0;transition:opacity .5s .3s}
+.cl.show .s{opacity:1}
+.cl.ok{border-color:#1f6b50;background:#0b241f}.cl.ok .s{background:#064e3b;color:#6ee7b7}
+.cl.no.show{border-color:#6b2a2a}.cl.no .s{background:#4c1010;color:#fca5a5}
+/* trayectoria */
+.traj{border-top:1px solid var(--line);padding-top:.55rem;transition:opacity .6s}
+.traj h4{margin:0 0 .2rem;font-size:.85rem;font-weight:500;color:var(--mut)}
+.traj svg{width:100%;height:auto;max-height:11rem;display:block}
+.traj.off{opacity:.18}
+
+/* ---------- Columna B ---------- */
+.colB{padding:.9rem 1rem;display:flex;flex-direction:column}
+.colB h3{margin:0 0 .5rem;font-size:.95rem;font-weight:500;color:var(--mut)}
+.mods{position:relative;flex:1;min-height:0}
+.mod{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s;display:flex;flex-direction:column}
+.mod.on{opacity:1;pointer-events:auto}
+.net{width:100%;height:auto;max-height:62%;display:block}
+.net circle{transition:fill 1.4s ease,stroke .6s}
+.net line{stroke:#32426f;stroke-width:.7}
+.lim{display:grid;gap:.4rem;margin-top:.5rem}
+.lim div{display:grid;grid-template-columns:2.2rem 1fr;align-items:center;gap:.5rem;padding:.4rem .6rem;border:1px solid var(--line);border-radius:.6rem;font-size:.95rem;background:#0d1530;opacity:.3;transition:all .6s;line-height:1.25}
+.lim div.on{opacity:1;border-color:var(--warn)}
+.lim b{color:var(--warn)}
+.cap{font-size:1rem;color:#cfd8f3;margin:.5rem 0 0;line-height:1.35}
+.cap b{color:#fff}
+.rd{display:grid;gap:.6rem}
+.rd .c{border:1px solid var(--line);border-radius:.7rem;padding:.6rem .8rem;background:#0d1530}
+.rd .c h5{margin:0 0 .2rem;font-size:1rem;color:var(--teal);font-weight:700}
+.rd .c p{margin:.15rem 0;font-size:.95rem;color:#cfd8f3;line-height:1.3}
+.rd .c .res{margin-top:.35rem;font-weight:700;font-size:1rem}
+.mb{display:grid;grid-template-columns:7.8rem 1fr 3.6rem;gap:.5rem;align-items:center;margin:.3rem 0;font-size:.92rem}
+.mb .lb{text-align:right;color:var(--mut)}
+.mb .tr{height:1.15rem;background:#0b1226;border:1px solid var(--line);border-radius:.4rem;overflow:hidden}
+.mb .tr i{display:block;height:100%;width:0;border-radius:0 .35rem .35rem 0;transition:width 1.2s cubic-bezier(.22,.9,.25,1)}
+.mod.on .mb .tr i{width:var(--w)}
+.mb .v{font-weight:700}
+.sub{font-size:.8rem;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);margin:.7rem 0 .15rem}
+.gauge{margin:.4rem 0 1rem}
+.gauge .gt{display:flex;justify-content:space-between;font-size:.95rem;color:var(--mut);margin-bottom:.25rem}
+.gauge .gt b{color:var(--tx);white-space:nowrap}
+.gbar{position:relative;height:1.5rem;background:#0b1226;border:1px solid var(--line);border-radius:.5rem}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:.45rem;background:var(--A);width:var(--w0);transition:width 2.2s cubic-bezier(.3,.8,.2,1)}
+.gbar.go i{width:var(--w1)}
+.gbar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;left:90%}
+.vr{display:grid;gap:.45rem}
+.vr div{display:grid;grid-template-columns:2.6rem 8.2rem 1fr;gap:.5rem;align-items:center;font-size:.95rem;padding:.45rem .6rem;background:#0d1530;border:1px solid var(--line);border-radius:.6rem;opacity:0;transform:translateY(8px);transition:all .6s}
+.mod.on .vr div{opacity:1;transform:none;transition-delay:calc(var(--k)*.45s + .3s)}
+.vr b.h{color:var(--warn)}
+.bd{display:inline-block;padding:.15rem .6rem;border-radius:.4rem;font-weight:700;font-size:.82rem;text-align:center}
+.b-ok{background:#064e3b;color:#6ee7b7}.b-no{background:#4c1010;color:#fca5a5}.b-mid{background:#4a3a08;color:#fde68a}
+
+/* ---------- Columna C ---------- */
+.colC{padding:.4rem .6rem .4rem .3rem;display:flex;flex-direction:column;gap:.7rem}
+.tag{font-size:.82rem;letter-spacing:2px;text-transform:uppercase;color:var(--teal)}
+.colC h2{margin:0;font-size:clamp(1.7rem,2.3vw,2.6rem);line-height:1.08;letter-spacing:-.5px}
+.colC h2 em{font-style:normal;color:var(--A)}
+.eqb{font-family:'STIX Two Math','Cambria Math','Times New Roman',serif;font-size:1.25rem;background:#0b1226;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .8rem;line-height:1.45;color:#fff}
+.eqb i{color:#bfe3ff}
+.eqb.hide{display:none}
+.bl{display:grid;gap:.6rem}
+.bl p{margin:0;font-size:1.06rem;line-height:1.38;color:#d4dcf5;padding-left:.9rem;border-left:3px solid var(--line)}
+.bl p b{color:#fff}
+.bl p.k{border-left-color:var(--teal)}
+.stat{margin-top:auto;display:flex;align-items:baseline;gap:.8rem;padding-top:.5rem;border-top:1px dashed var(--line)}
+.stat b{font-size:2.5rem;line-height:1;color:var(--teal);letter-spacing:-1px}
+.stat span{color:var(--mut);font-size:1rem;line-height:1.25}
+.anim .tag,.anim h2,.anim .eqb,.anim .bl p,.anim .stat{animation:in .7s both}
+.anim h2{animation-delay:.1s}.anim .eqb{animation-delay:.25s}
+.anim .bl p:nth-child(1){animation-delay:.5s}.anim .bl p:nth-child(2){animation-delay:1.6s}.anim .bl p:nth-child(3){animation-delay:2.8s}.anim .bl p:nth-child(4){animation-delay:4s}
+.anim .stat{animation-delay:3.4s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);background:rgba(10,15,31,.9);padding:.5rem 1.2rem;display:flex;align-items:center;gap:.7rem}
+.btn{background:var(--panel2);color:var(--tx);border:1px solid var(--line);border-radius:.6rem;padding:.45rem .9rem;font-size:.9rem;font-weight:500;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn.main{background:var(--teal);color:#04202a;font-weight:700;border-color:var(--teal);min-width:6.5rem}
+.seg{display:flex;gap:.3rem;flex:1}
+.seg button{flex:1;position:relative;height:2.1rem;background:#0b1226;border:1px solid var(--line);border-radius:.5rem;color:var(--dim);font-size:.8rem;cursor:pointer;overflow:hidden;padding:0 .3rem;white-space:nowrap;text-overflow:ellipsis}
+.seg button i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(45,212,191,.25)}
+.seg button span{position:relative}
+.seg button.on{color:var(--tx);border-color:var(--teal)}
+/* intro y cuenta */
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(900px 500px at 50% 30%,#1c2b63 0,#0a0f1f 70%);padding:20px}
+#intro.hide{display:none}
+#intro h1{font-size:clamp(40px,7.5vw,100px);margin:8px 0;letter-spacing:-2px;line-height:1}
+#intro h1 b{color:var(--teal)}
+#intro p{color:var(--mut);max-width:760px;margin:6px auto;font-size:clamp(14px,1.5vw,19px);line-height:1.5}
+.kick{font-size:.85rem;letter-spacing:2px;color:var(--teal);text-transform:uppercase}
+#intro .btns{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+#intro .btn{font-size:16px;padding:12px 22px}
+.pill{display:inline-block;margin:3px;padding:3px 12px;border-radius:99px;font-size:13px;border:1px solid var(--line);color:var(--mut)}
+.pulse{animation:pl 2s infinite}
+@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(45,212,191,.5)}50%{box-shadow:0 0 0 12px rgba(45,212,191,0)}}
+#count{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(800px 500px at 50% 45%,#1c2b63 0,#0a0f1f 75%);flex-direction:column}
+#count.show{display:flex}
+#count b{font-size:clamp(120px,26vw,320px);line-height:1;color:var(--teal);letter-spacing:-6px;animation:cd .9s ease-out both}
+#count span{color:var(--mut);letter-spacing:4px;text-transform:uppercase;font-size:14px;margin-top:6px}
+@keyframes cd{0%{transform:scale(1.6);opacity:0}25%{opacity:1}100%{transform:scale(.85);opacity:.15}}
+svg text{font-family:'Space Grotesk',system-ui,sans-serif}
+
+.ln{stroke-dasharray:1;stroke-dashoffset:1;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 2.4s cubic-bezier(.3,.7,.2,1)}
+.cw.draw .ln{stroke-dashoffset:0}
+.cw svg{width:100%;height:auto;display:block}
+.cw .ct{font-size:.85rem;color:var(--mut);margin:.1rem 0 .1rem}
+.cw .ct b{color:var(--tx)}
+.lg{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-size:.8rem;color:var(--mut);margin:.15rem 0 .3rem}
+.lg span::before{content:'';display:inline-block;width:.9rem;height:.28rem;border-radius:2px;margin-right:.35rem;background:var(--c);vertical-align:.12rem}
+.rb{display:grid;grid-template-columns:5.6rem 1fr;gap:.5rem;align-items:center;margin:.22rem 0;font-size:.88rem}
+.rb .lb{text-align:right;color:var(--mut)}
+.rb .two{display:grid;gap:3px}
+.rb .t{position:relative;height:.95rem;background:#0b1226;border:1px solid var(--line);border-radius:.3rem}
+.rb .t i{position:absolute;left:0;top:0;bottom:0;border-radius:0 .25rem .25rem 0;width:0;transition:width 1.4s cubic-bezier(.22,.9,.25,1)}
+.cw.draw .rb .t i{width:var(--w)}
+.rb .t em{position:absolute;left:calc(var(--w) + .3rem);top:-1px;font-style:normal;font-size:.72rem;color:#fff;white-space:nowrap}
+.stk{display:flex;height:1.55rem;border-radius:.4rem;overflow:hidden;border:1px solid var(--line);margin:.2rem 0 .1rem}
+.stk i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.78rem;font-weight:700;color:#06121f}
+.rows2{display:grid;gap:.3rem}
+.sm{font-size:.86rem;color:#cfd8f3;line-height:1.3;margin:.3rem 0 0}
+.sm b{color:#fff}
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.conv .cw .ct{font-size:.78rem}
+.bl p b.lab{display:block;font-size:.7rem;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:.1rem}
+.bl p.pr{border-left-color:#fbbf24}.bl p.pr b.lab{color:#fbbf24}
+.bl p.hz{border-left-color:#60a5fa}.bl p.hz b.lab{color:#60a5fa}
+.bl p.ob{border-left-color:#34d399}.bl p.ob b.lab{color:#34d399}
+.bl p.mt{border-left-color:#fb923c}.bl p.mt b.lab{color:#fb923c}
+</style>
+</head>
+<body>
+<div id="intro">
+  <div>
+    <div class="kick">Fundamentos de Computación Inteligente · Maestría en Ingeniería · Univalle (EISC)</div>
+    <h1>BB<b>-RCA</b></h1>
+    <p>Réplica de Llanos-Mosquera et al. (2022) y propuesta de mejora del algoritmo <b>Barabási Best</b>: ranking, acoplamiento a la red y adaptación de parámetros.</p>
+    <p><span class="pill">Andrés Julián Escobar Cardona</span><span class="pill">Opción 2: Reproducción de artículo</span></p>
+    <div class="btns">
+      <button class="btn main pulse" id="goPlay">▶ Iniciar presentación</button>
+      <button class="btn" id="goFree">Explorar sin tiempo</button>
+    </div>
+  </div>
+</div>
+<div id="count"><b id="cnum">3</b><span>Comienza en</span></div>
+
+<div class="app">
+<header>
+  <div class="brand">BB<b>-RCA</b><small>Barabási Best + Ranking · Acoplamiento · Adaptación</small></div>
+  <div class="sp"></div>
+  <div class="clock" id="clock">0:00</div>
+</header>
+<div class="topbar"><i id="topfill"></i></div>
+
+<main class="frame">
+  <!-- A: el gráfico que se transforma -->
+  <section class="col colA card">
+    <div class="kpi">
+      <div class="pills"><span class="pl R" id="pR">R</span><span class="pl C" id="pC">C</span><span class="pl A" id="pA">A</span></div>
+      <div class="vname"><span id="vsub">Algoritmo evaluado</span><b id="vname">BB (caso base)</b></div>
+      <div><div class="kn"><span id="kn">47</span> %<small>éxito promedio</small></div></div>
+      <div class="kd" id="kd"></div>
+    </div>
+    <div class="views">
+      <div class="view on" id="vBars"><div class="bars" id="bars"></div></div>
+      <div class="view" id="vClaims">
+        <div class="claims" id="claims"></div>
+      </div>
+    </div>
+    <div class="legendA" id="legA"><span><i></i>marca blanca = BB (caso base)</span><span>corridas exitosas, 10 variables, error ≤ 10⁻⁸</span></div>
+    <div class="traj off" id="traj"><h4 id="trh">Trayectoria del éxito promedio al incorporar componentes</h4><svg id="trsvg" viewBox="0 0 460 150"></svg></div>
+  </section>
+
+  <!-- B: mecanismo -->
+  <section class="col colB card">
+    <h3 id="bh">Mecanismo</h3>
+    <div class="mods">
+      <div class="mod on" id="mNet">
+        <svg id="netsvg" class="net" viewBox="0 0 420 330"></svg>
+        <div class="lim" id="lim">
+          <div><b>L1</b><span>La ruleta necesita conocer el óptimo f*</span></div>
+          <div><b>L2</b><span>Los individuos van a los nodos al azar</span></div>
+          <div><b>L3</b><span>F y CR no cambian durante la búsqueda</span></div>
+        </div>
+        <p class="cap" id="netcap" style="display:none"></p>
+        <div class="cw" id="cwDiv" style="display:none"><div class="ct"><b>Diversidad de la población</b> en Schwefel (escala log)</div><div class="lg" id="lgDiv"></div><svg id="svgDiv" viewBox="0 0 420 175"></svg></div>
+      </div>
+      <div class="mod" id="mRep">
+        <div class="cw" id="cwRep">
+          <div class="ct"><b>Error medio de BB:</b> artículo frente a réplica (escala log, menor es mejor)</div>
+          <div class="lg"><span style="--c:#94a3b8">Artículo</span><span style="--c:#60a5fa">Réplica (1000 corridas)</span></div>
+          <div id="repbars"></div>
+        </div>
+        <div class="rows2" style="margin-top:.7rem">
+          <div class="rd"><div class="c"><h5>Lectura 1: cruce por pares</h5><p>Hijo = (A + B)/2 con mutación uniforme.</p><div class="res up">BB supera a DE en las 5 funciones</div></div></div>
+          <div class="rd"><div class="c"><h5>Lectura 2: DE rand/1/bin (F = 0.5, CR = 0.9)</h5><div class="res" style="color:var(--warn)">BB supera a DE solo en 3 funciones</div></div></div>
+        </div>
+        <p class="sm">El artículo no dice cuál operador usó, por eso se probaron las dos.</p>
+      </div>
+      <div class="mod" id="mRank">
+        <div class="cw" id="cwAdv">
+          <div class="ct"><b>Ventaja del mejor padre</b> por generación (Sphere, 10 variables; 1 = azar)</div>
+          <div class="lg" id="lgAdv"></div><svg id="svgAdv" viewBox="0 0 420 215"></svg>
+        </div>
+        <div class="cw" id="cwPrb" style="margin-top:.4rem">
+          <div class="ct"><b>Probabilidad de ser elegido padre</b> entre 4 vecinos, al converger</div>
+          <div class="sm" style="margin:.15rem 0 0">Ruleta de BB</div>
+          <div class="stk" id="stk1"></div>
+          <div class="sm" style="margin:.15rem 0 0">Ranking (R)</div>
+          <div class="stk" id="stk2"></div>
+        </div>
+      </div>
+      <div class="mod" id="mAda">
+        <div class="cw" id="cwCR">
+          <div class="ct"><b>CR que aprende BB-RCA</b> en cada generación (el de BB es fijo en 0.9)</div>
+          <div class="lg" id="lgCR"></div><svg id="svgCR" viewBox="0 0 420 250"></svg>
+        </div>
+        <p class="sm">En Rastrigin (separable) baja a ≈ 0.07 en la generación 190 y resuelve el 100 %. En la rotada queda en ≈ 0.23 y <b>ningún algoritmo la resuelve</b>.</p>
+      </div>
+      <div class="mod" id="mShap">
+        <div class="cw" id="cwShap">
+          <div class="ct"><b>Aporte de cada componente</b> al éxito (Shapley, puntos)</div>
+          <div class="mb"><span class="lb">R ranking</span><div class="tr"><i style="--w:1%;background:var(--R)"></i></div><b class="v">−0.2</b></div>
+          <div class="mb"><span class="lb">C acoplam.</span><div class="tr"><i style="--w:2%;background:var(--C)"></i></div><b class="v">+0.7</b></div>
+          <div class="mb"><span class="lb">A adaptación</span><div class="tr"><i style="--w:84%;background:var(--A)"></i></div><b class="v">+33.8</b></div>
+          <div class="ct" style="margin-top:.8rem"><b>¿Importa la red?</b> Éxito (%) y exposición a la élite ε</div>
+          <div class="mb"><span class="lb">Red regular</span><div class="tr"><i style="--w:75%;background:#fbbf24"></i></div><b class="v">75 %</b></div>
+          <div class="mb"><span class="lb">Red aleatoria</span><div class="tr"><i style="--w:78%;background:#fbbf24"></i></div><b class="v">78 %</b></div>
+          <div class="mb"><span class="lb">Grafo completo</span><div class="tr"><i style="--w:80%;background:#2dd4bf"></i></div><b class="v">80 %</b></div>
+          <div class="mb"><span class="lb">BB-RCA (BA)</span><div class="tr"><i style="--w:81%;background:#fb923c"></i></div><b class="v">81 %</b></div>
+          <p class="sm">ε: regular 0.18 · aleatoria 0.32 · <b>completo 0.51 = BB-RCA 0.51</b>. La estructura libre de escala no era necesaria.</p>
+        </div>
+      </div>
+      <div class="mod" id="mConv">
+        <div class="cw" id="cwConv">
+          <div class="ct"><b>Error mediano frente a evaluaciones</b> (10 variables, 51 corridas, escala log)</div>
+          <div class="lg"><span style="--c:#94a3b8">DE</span><span style="--c:#60a5fa">BB</span><span style="--c:#f472b6">JADE</span><span style="--c:#fb923c">BB-RCA</span></div>
+          <div class="conv" id="convgrid"></div>
+        </div>
+        <div class="ct" style="margin-top:.5rem"><b>Éxito global (%)</b></div>
+        <div id="gbars"></div>
+      </div>
+      <div class="mod" id="mVer">
+        <div class="sub">Veredicto de las hipótesis</div>
+        <div class="vr">
+          <div style="--k:0"><b class="h">H1</b><span class="bd b-mid">Confirmada</span><span>mantiene la presión; no mejora el éxito</span></div>
+          <div style="--k:1"><b class="h">H2</b><span class="bd b-mid">Condicionada</span><span>solo ayuda si existe A</span></div>
+          <div style="--k:2"><b class="h">H3</b><span class="bd b-mid">Parcial</span><span>depende de la separabilidad</span></div>
+          <div style="--k:3"><b class="h">H4</b><span class="bd b-ok">Confirmada</span><span>81 % frente a 47 %</span></div>
+          <div style="--k:4"><b class="h">H5</b><span class="bd b-no">Rechazada</span><span>la red libre de escala no es necesaria</span></div>
+        </div>
+        <p class="cap" style="margin-top:.9rem">Método: diseño factorial 2³, 6 órdenes, Mann-Whitney con Holm, A12, bootstrap, semilla 2602755.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- C: narrativa -->
+  <section class="col colC" id="colC"></section>
+</main>
+
+<footer>
+  <button class="btn main" id="play">❚❚ Pausa</button>
+  <button class="btn" id="prev">◀</button>
+  <button class="btn" id="next">▶</button>
+  <div class="seg" id="seg"></div>
+  <button class="btn" id="fs">⛶</button>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ===== DATOS (del informe) ===== */
+var FUN=["Sphere","Rosenbrock","Griewank","Ackley","Rastrigin","Schwefel","Rastrigin rotada","Ackley rotada"];
+var T5=[[100,100,100,100,100,100,100,100],[2,12,2,2,0,6,51,61],[14,4,4,0,71,88,100,100],[100,100,98,100,100,100,100,100],[2,10,8,0,100,100,100,100],[59,35,12,10,100,100,96,90],[0,0,0,0,0,0,0,0],[100,100,100,100,100,100,100,100]];
+var AVG=[47,45,40,39,71,74,81,81];
+var ORD=[
+ {k:"R→C→A",v:[47,45,39,81],c:"#34d399",main:1},
+ {k:"R→A→C",v:[47,45,74,81],c:"#a3e635"},
+ {k:"C→R→A",v:[47,40,39,81],c:"#a78bfa"},
+ {k:"C→A→R",v:[47,40,81,81],c:"#e879f9"},
+ {k:"A→R→C",v:[47,71,74,81],c:"#fb923c"},
+ {k:"A→C→R",v:[47,71,81,81],c:"#fbbf24"}];
+var CLAIMS=[
+ ["BB supera a DE","Sí*","ok"],
+ ["SF supera a DE en todas las pruebas","No","no"],
+ ["BB es el mejor en Ackley, Camel y Sphere","No","no"],
+ ["SF es el mejor en Beale","No","no"],
+ ["DE tradicional es el peor","No","no"],
+ ["Las magnitudes de error coinciden","No","no"]];
+
+/* ===== FASES ===== */
+var PH=[
+{
+"n": "Punto de partida",
+"dur": 14,
+"vi": 0,
+"pl": "",
+"view": "bars",
+"mod": "mNet",
+"bh": "Barabási Best: población en red libre de escala",
+"tr": -1,
+"extra": "",
+"tag": "Punto de partida",
+"title": "Barabási Best funciona, pero <em>depende de saber la respuesta</em>",
+"eq": "DE rand/1/bin: &nbsp;<i>v</i> = <i>x</i><sub>r0</sub> + <i>F</i>·(<i>x</i><sub>r1</sub> − <i>x</i><sub>r2</sub>)",
+"b": [
+[
+"mt",
+"Parte de",
+"BB resuelve <b>47 %</b> de los casos usando una población organizada en red libre de escala."
+],
+[
+"pr",
+"Problema",
+"Su ruleta <b>exige conocer el óptimo f*</b>, ubica individuos al azar y no ajusta F ni CR."
+],
+[
+"ob",
+"Meta",
+"Mejorarlo <b>sin conocer f*</b> con tres cambios: ranking, acoplamiento y adaptación."
+]
+],
+"st": [
+"47 %",
+"de corridas exitosas del caso base"
+]
+},
+{
+"n": "Réplica",
+"dur": 16,
+"vi": 0,
+"pl": "",
+"view": "claims",
+"mod": "mRep",
+"bh": "Qué se hizo para reproducir el artículo",
+"tr": -1,
+"extra": "",
+"tag": "Réplica del artículo base",
+"title": "Se reprodujo <em>1 de 6</em> afirmaciones",
+"eq": "",
+"b": [
+[
+"pr",
+"Se esperaba",
+"Que el artículo base se reprodujera: BB supera a DE y a los demás algoritmos."
+],
+[
+"hz",
+"Se hizo",
+"<b>1000 corridas</b> por caso, dos lecturas del operador y prueba de Mann-Whitney."
+],
+[
+"ob",
+"Se obtuvo",
+"Solo <b>BB supera a DE</b>. Los errores difieren hasta un orden de magnitud porque el artículo no define el operador."
+]
+],
+"st": [
+"1 / 6",
+"afirmaciones reproducidas"
+]
+},
+{
+"n": "+ Ranking",
+"dur": 12,
+"vi": 1,
+"pl": "R",
+"view": "bars",
+"mod": "mRank",
+"bh": "Cómo cambia la selección de padres",
+"tr": 1,
+"extra": "",
+"tag": "Paso 1 · Ranking (R)",
+"title": "El ranking <em>mantiene la presión</em>, pero no sube el éxito",
+"eq": "<i>P</i>(<i>i</i>) = 1 / (<i>pos</i><sub><i>i</i></sub> · <i>H</i><sub><i>d</i></sub>), &nbsp;<i>H</i><sub><i>d</i></sub> = Σ 1/<i>j</i>",
+"b": [
+[
+"pr",
+"Se presupone (H1)",
+"La ruleta pierde presión al converger; el ranking la conserva."
+],
+[
+"hz",
+"Se hizo",
+"Se midió la ventaja del mejor padre en cada generación."
+],
+[
+"ob",
+"Se obtuvo",
+"Ruleta: <b>1.4 → 1.0</b>. Ranking: constante en <b>1.84</b>. Aun así el éxito baja de 47 a 45 %."
+]
+],
+"st": [
+"47 → 45 %",
+"éxito promedio"
+]
+},
+{
+"n": "+ Acoplamiento",
+"dur": 14,
+"vi": 3,
+"pl": "RC",
+"view": "bars",
+"mod": "mNet",
+"bh": "Mejores individuos hacia los hubs",
+"tr": 2,
+"extra": "p3",
+"tag": "Paso 2 · Acoplamiento (C)",
+"title": "El acoplamiento <em>acelera</em>, pero homogeniza",
+"eq": "<i>k</i>-ésimo mejor individuo → <i>k</i>-ésimo nodo de mayor grado",
+"b": [
+[
+"pr",
+"Se presupone (H2)",
+"Los mejores en los hubs difunden la élite y aceleran la búsqueda."
+],
+[
+"hz",
+"Se hizo",
+"Se midió la exposición a la élite ε, la velocidad y la diversidad."
+],
+[
+"ob",
+"Se obtuvo",
+"ε sube de <b>0.14 a 0.51</b> y converge en 118 generaciones (antes 264). Sin adaptación la diversidad se pierde y el éxito cae a <b>39 %</b>."
+]
+],
+"st": [
+"45 → 39 %",
+"éxito promedio con R + C"
+]
+},
+{
+"n": "+ Adaptación",
+"dur": 16,
+"vi": 7,
+"pl": "RCA",
+"view": "bars",
+"mod": "mAda",
+"bh": "Los parámetros se aprenden durante la búsqueda",
+"tr": 3,
+"extra": "",
+"tag": "Paso 3 · Adaptación (A)",
+"title": "La adaptación <em>lo cambia todo</em>",
+"eq": "<i>F</i> ~ Cauchy(<i>μ</i><sub>F</sub>, 0.1), &nbsp;<i>CR</i> ~ N(<i>μ</i><sub>CR</sub>, 0.1)<br><i>μ</i> ← (1−<i>c</i>)·<i>μ</i> + <i>c</i>·media(éxitos)",
+"b": [
+[
+"pr",
+"Se presupone (H3)",
+"Si F y CR se aprenden, se compensa la pérdida de diversidad."
+],
+[
+"hz",
+"Se hizo",
+"Regla de JADE: F y CR se ajustan con los pasos que mejoran la solución."
+],
+[
+"ob",
+"Se obtuvo",
+"Éxito de <b>39 a 81 %</b>: Rastrigin 0 → 100, Griewank 0 → 100, Schwefel 10 → 90. La rotada sigue en 0 %."
+]
+],
+"st": [
+"39 → 81 %",
+"BB-RCA (R + C + A)"
+]
+},
+{
+"n": "Orden y red",
+"dur": 18,
+"vi": 7,
+"pl": "RCA",
+"view": "bars",
+"mod": "mShap",
+"bh": "Qué componente explica la mejora y qué papel juega la red",
+"tr": 3,
+"extra": "all",
+"tag": "Orden y controles",
+"title": "Seis caminos, <em>un mismo destino</em>",
+"eq": "",
+"b": [
+[
+"pr",
+"Se presupone (H4, H5)",
+"Los componentes se suman y la red libre de escala explica la mejora."
+],
+[
+"hz",
+"Se hizo",
+"6 órdenes de incorporación, atribución de Shapley y un grafo completo como control."
+],
+[
+"ob",
+"Se obtuvo",
+"Todos terminan en <b>81 %</b>. A aporta <b>+33.8</b> puntos. El grafo completo logra 80 %: <b>H5 rechazada</b>."
+]
+],
+"st": [
+"81 %",
+"en los seis órdenes"
+]
+},
+{
+"n": "Resultado global",
+"dur": 12,
+"vi": 7,
+"pl": "RCA",
+"view": "bars",
+"mod": "mConv",
+"bh": "Comparación con DE, BB y JADE en 10 variables",
+"tr": 3,
+"extra": "all",
+"tag": "Resultado global",
+"title": "BB-RCA le gana a BB en <em>las 8 funciones</em>",
+"eq": "",
+"b": [
+[
+"pr",
+"Se presupone",
+"BB-RCA supera a BB y se acerca a JADE."
+],
+[
+"hz",
+"Se hizo",
+"8 funciones, 10 variables, 51 corridas y 50 000 evaluaciones."
+],
+[
+"ob",
+"Se obtuvo",
+"Mejor que BB en las 8 funciones con 15 000 evaluaciones y sin pérdida en ninguna con 50 000. JADE llega a <b>85 %</b>."
+]
+],
+"st": [
+"81 %",
+"frente a 47 % de BB y 85 % de JADE"
+]
+},
+{
+"n": "Conclusiones",
+"dur": 18,
+"vi": 7,
+"pl": "RCA",
+"view": "bars",
+"mod": "mVer",
+"bh": "Hipótesis contrastadas",
+"tr": 3,
+"extra": "all",
+"tag": "Conclusiones",
+"title": "BB-RCA: <em>81 %</em> sin conocer el óptimo",
+"eq": "",
+"b": [
+[
+"ob",
+"Frente a la primera entrega",
+"Se cumplió que BB-RCA supera a BB. Se descubrió que casi todo el mérito es de la <b>adaptación</b>."
+],
+[
+"hz",
+"Beneficios",
+"No requiere f*, atribución por componente y código reproducible en un solo archivo."
+],
+[
+"pr",
+"Limitaciones",
+"Réplica parcial (1 de 6), JADE sigue por encima, Rastrigin rotada sin resolver, una sola densidad de red."
+],
+[
+"mt",
+"Siguiente paso",
+"Acoplamiento regulado por diversidad y problemas reales como el viajante."
+]
+],
+"st": [
+"47 → 81 %",
+"éxito de BB a BB-RCA"
+]
+}
+];
+var TOTAL=PH.reduce(function(a,p){return a+p.dur},0),START=[],ac=0;
+PH.forEach(function(p){START.push(ac);ac+=p.dur});
+
+/* ===== UTIL ===== */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ===== Barras por función ===== */
+(function(){
+  var h="";FUN.forEach(function(f,i){
+    h+='<div class="br"><span class="lb">'+f+'</span><div class="track"><div class="fill" id="f'+i+'"></div><div class="ghost" style="left:'+T5[i][0]+'%"></div></div><span class="val"><span id="n'+i+'">'+T5[i][0]+'</span> %<em id="d'+i+'"></em></span></div>';
+  });
+  $("#bars").innerHTML=h;
+})();
+var VCOL={0:"#60a5fa",1:"#4ade80",3:"#a78bfa",7:"#fb923c"};
+var VNAME={0:"BB (caso base)",1:"BB + R",3:"BB + R + C",7:"BB-RCA"};
+var VSUB={0:"Algoritmo evaluado",1:"Se incorpora el ranking",3:"Se incorpora el acoplamiento",7:"Adaptación incorporada"};
+var curVi=-1,disp=[],tgt=[],kdisp=47,ktgt=47;
+function setVariant(vi,phIdx){
+  if(vi===curVi&&phIdx!==5&&phIdx!==6)return;
+  curVi=vi;
+  FUN.forEach(function(f,i){
+    var v=T5[i][vi],f_=$("#f"+i);
+    f_.style.width=v+"%";f_.style.background=VCOL[vi];
+    var d=v-T5[i][0],el=$("#d"+i);
+    if(vi===0){el.textContent="";el.className=""}
+    else{el.textContent=(d>0?"+":"")+d;el.className=d>0?"up":(d<0?"dn":"eq0")}
+    tgt[i]=v;
+  });
+  ktgt=AVG[vi];
+  var d=AVG[vi]-47;$("#kd").innerHTML=vi===0?"":'<span class="'+(d>0?"up":"dn")+'">'+(d>0?"+":"")+d+'</span>';
+  $("#vname").textContent=VNAME[vi];$("#vsub").textContent=VSUB[vi];
+}
+FUN.forEach(function(f,i){disp[i]=T5[i][0];tgt[i]=T5[i][0]});
+
+/* ===== Afirmaciones ===== */
+(function(){
+  var h='<div class="ctr"><b id="cc">0</b><span>de 6 afirmaciones del artículo reproducidas</span></div>';
+  CLAIMS.forEach(function(c,i){h+='<div class="cl '+c[2]+'" id="cl'+i+'"><span class="n">'+(i+1)+'</span><span class="t">'+c[0]+'</span><span class="s">'+(c[2]==="ok"?"✓ ":"✗ ")+c[1]+'</span></div>'});
+  $("#claims").innerHTML=h;
+})();
+
+/* ===== Trayectoria ===== */
+var TX=function(i){return 60+i*115},TY=function(v){return 118-(v-30)/60*92};
+var trObjs=[];
+(function(){
+  var h="",i;
+  [30,50,70,90].forEach(function(g){h+='<line x1="30" x2="440" y1="'+TY(g)+'" y2="'+TY(g)+'" stroke="#26335a" stroke-width="1"/><text x="24" y="'+(TY(g)+3)+'" fill="#6b7aa6" font-size="9" text-anchor="end">'+g+'</text>'});
+  ["BB","+R","+R+C","+R+C+A"].forEach(function(l,i){h+='<text x="'+TX(i)+'" y="144" fill="#9aa8cf" font-size="10.5" text-anchor="middle">'+l+'</text>'});
+  /* otros caminos */
+  ORD.forEach(function(o,k){
+    if(o.main)return;
+    var d="";o.v.forEach(function(v,j){d+=(j?"L":"M")+TX(j)+" "+TY(v)});
+    h+='<path class="oth" d="'+d+'" fill="none" stroke="'+o.c+'" stroke-width="2" opacity="0" style="transition:opacity 1s"/>';
+  });
+  /* camino principal por segmentos */
+  var m=ORD[0].v;
+  for(i=0;i<3;i++){h+='<line class="seg" id="sg'+i+'" x1="'+TX(i)+'" y1="'+TY(m[i])+'" x2="'+TX(i+1)+'" y2="'+TY(m[i+1])+'" stroke="#34d399" stroke-width="4" stroke-linecap="round" opacity="0" style="transition:opacity .8s"/>'}
+  for(i=0;i<4;i++){h+='<circle id="pt'+i+'" cx="'+TX(i)+'" cy="'+TY(m[i])+'" r="5.5" fill="#34d399" stroke="#0a0f1f" stroke-width="2" opacity="0" style="transition:opacity .6s"/><text id="pv'+i+'" x="'+TX(i)+'" y="'+(TY(m[i])-10)+'" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" opacity="0" style="transition:opacity .6s">'+m[i]+' %</text>'}
+  $("#trsvg").innerHTML=h;
+})();
+function setTraj(step,all){
+  var off=step<0;$("#traj").classList.toggle("off",off);
+  for(var i=0;i<4;i++){
+    var on=!off&&i<=step;
+    $("#pt"+i).setAttribute("opacity",on?1:0);$("#pv"+i).setAttribute("opacity",on?1:0);
+    if(i<3)$("#sg"+i).setAttribute("opacity",!off&&i<step?1:0);
+  }
+  $$("#trsvg .oth").forEach(function(p){p.setAttribute("opacity",all?.55:0)});
+  $("#trh").textContent=all?"Los 6 órdenes de incorporación llegan al mismo 81 %":"Trayectoria del éxito promedio al incorporar componentes";
+}
+
+var CD={"adv":{"BB":[[1,1.3013],[2,1.3232],[3,1.3209],[4,1.3371],[5,1.3511],[6,1.35],[7,1.3524],[8,1.3634],[9,1.345],[10,1.3662],[11,1.3538],[13,1.3774],[14,1.3564],[15,1.3462],[17,1.3779],[19,1.3708],[21,1.3674],[24,1.3802],[26,1.3661],[29,1.3967],[32,1.3531],[36,1.3358],[40,1.3374],[44,1.3245],[49,1.3492],[55,1.3412],[61,1.3399],[68,1.2824],[75,1.2478],[83,1.1668],[93,1.101],[103,1.0419],[114,1.0125],[127,1.0046],[141,1.0012],[157,1.0002],[174,1.0],[194,1.0],[215,1.0],[239,1.0],[266,1.0],[295,1.0],[328,1.0],[365,1.0],[405,1.0],[450,1.0],[500,1.0]],"BB-R":[[1,1.8354],[2,1.8354],[3,1.8354],[4,1.8354],[5,1.8354],[6,1.8354],[7,1.8354],[8,1.8354],[9,1.8354],[10,1.8354],[11,1.8354],[13,1.8354],[14,1.8354],[15,1.8354],[17,1.8354],[19,1.8354],[21,1.8354],[24,1.8354],[26,1.8354],[29,1.8354],[32,1.8354],[36,1.8354],[40,1.8354],[44,1.8354],[49,1.8354],[55,1.8354],[61,1.8354],[68,1.8354],[75,1.8354],[83,1.8354],[93,1.8354],[103,1.8354],[114,1.8354],[127,1.8354],[141,1.8354],[157,1.8354],[174,1.8354],[194,1.8354],[215,1.8354],[239,1.8354],[266,1.8354],[295,1.8354],[328,1.8354],[365,1.8354],[405,1.8354],[450,1.8354],[500,1.8354]]},"cr":{"Rastrigin":[[1,0.5],[9,0.4983],[18,0.4862],[26,0.4705],[35,0.4548],[43,0.4345],[52,0.406],[60,0.3789],[69,0.3457],[77,0.3215],[86,0.2976],[94,0.2639],[102,0.2339],[111,0.2039],[119,0.1768],[128,0.1435],[136,0.1245],[145,0.1084],[153,0.0986],[162,0.0898],[170,0.0794],[179,0.0726],[187,0.0707],[196,0.0681],[204,0.0738],[212,0.0759],[221,0.081],[229,0.0823],[238,0.0862],[246,0.0898],[255,0.0941],[263,0.0947],[272,0.094],[280,0.1006],[289,0.1018],[297,0.1017],[305,0.0997],[314,0.0997],[322,0.1025],[331,0.1106],[339,0.1105],[348,0.1093],[356,0.1111],[365,0.1124],[373,0.1132],[382,0.1116],[390,0.1113],[399,0.1126],[407,0.115],[415,0.1169],[424,0.1144],[432,0.1157],[441,0.1174],[449,0.1194],[458,0.1198],[466,0.1195],[475,0.1182],[483,0.1164],[492,0.1154],[500,0.1141]],"Rastrigin-R":[[1,0.5],[9,0.5009],[18,0.5059],[26,0.5056],[35,0.5064],[43,0.5166],[52,0.5067],[60,0.499],[69,0.5017],[77,0.5057],[86,0.5111],[94,0.5006],[102,0.4878],[111,0.4859],[119,0.4753],[128,0.4865],[136,0.5004],[145,0.4971],[153,0.499],[162,0.4932],[170,0.4642],[179,0.4742],[187,0.4875],[196,0.4784],[204,0.4662],[212,0.459],[221,0.4599],[229,0.4386],[238,0.4241],[246,0.4085],[255,0.4027],[263,0.3823],[272,0.36],[280,0.3429],[289,0.3413],[297,0.3335],[305,0.3197],[314,0.3118],[322,0.2993],[331,0.2741],[339,0.2628],[348,0.2428],[356,0.2151],[365,0.1678],[373,0.1621],[382,0.1292],[390,0.1083],[399,0.0783],[407,0.0632],[415,0.0536],[424,0.0494],[432,0.0489],[441,0.0503],[449,0.0479],[458,0.0452],[466,0.0431],[475,0.0406],[483,0.0405],[492,0.0397],[500,0.0332]]},"div":{"BB":[[1,0.285],[2,0.274],[3,0.27],[4,0.269],[5,0.269],[6,0.27],[7,0.27],[8,0.27],[9,0.269],[10,0.268],[11,0.266],[12,0.266],[14,0.266],[15,0.267],[16,0.267],[18,0.269],[20,0.269],[22,0.27],[25,0.266],[27,0.266],[30,0.265],[33,0.264],[37,0.264],[41,0.263],[45,0.264],[50,0.263],[55,0.261],[61,0.262],[67,0.264],[74,0.262],[82,0.257],[90,0.254],[100,0.251],[111,0.252],[122,0.242],[135,0.231],[149,0.215],[165,0.205],[182,0.173],[202,0.153],[223,0.134],[246,0.114],[272,0.0655],[301,0.00419],[332,0.00074],[367,0.000134],[406,1.81e-05],[449,2.41e-06],[496,2.16e-07],[548,1.86e-08],[606,1.47e-09],[670,1e-09],[741,1e-09],[819,1e-09],[905,1e-09],[1000,1e-09]],"BB+R+C":[[1,0.283],[2,0.271],[3,0.267],[4,0.26],[5,0.26],[6,0.255],[7,0.251],[8,0.25],[9,0.25],[10,0.246],[11,0.24],[12,0.236],[14,0.228],[15,0.225],[16,0.219],[18,0.21],[20,0.206],[22,0.2],[25,0.181],[27,0.176],[30,0.167],[33,0.151],[37,0.134],[41,0.105],[45,0.0809],[50,0.0633],[55,0.0475],[61,0.0179],[67,0.00653],[74,0.0027],[82,0.00112],[90,0.000453],[100,0.000136],[111,3.86e-05],[122,1.06e-05],[135,2.02e-06],[149,4.22e-07],[165,7.52e-08],[182,1.01e-08],[202,1.05e-09],[223,1e-09],[246,1e-09],[272,1e-09],[301,1e-09],[332,1e-09],[367,1e-09],[406,1e-09],[449,1e-09],[496,1e-09],[548,1e-09],[606,1e-09],[670,1e-09],[741,1e-09],[819,1e-09],[905,1e-09],[1000,1e-09]],"BB-RCA":[[1,0.284],[2,0.278],[3,0.274],[4,0.267],[5,0.267],[6,0.263],[7,0.264],[8,0.264],[9,0.262],[10,0.261],[11,0.263],[12,0.261],[14,0.26],[15,0.26],[16,0.257],[18,0.259],[20,0.255],[22,0.254],[25,0.253],[27,0.253],[30,0.251],[33,0.246],[37,0.245],[41,0.24],[45,0.233],[50,0.226],[55,0.218],[61,0.206],[67,0.19],[74,0.167],[82,0.149],[90,0.116],[100,0.0822],[111,0.0256],[122,0.00624],[135,0.00356],[149,0.0019],[165,0.000936],[182,0.000428],[202,0.000168],[223,6.65e-05],[246,2.42e-05],[272,7.1e-06],[301,1.69e-06],[332,3.98e-07],[367,8.61e-08],[406,1.76e-08],[449,3.03e-09],[496,1e-09],[548,1e-09],[606,1e-09],[670,1e-09],[741,1e-09],[819,1e-09],[905,1e-09],[1000,1e-09]]},"cv":{"Rastrigin":{"DE":[[0,119.0],[850,62.5],[1700,53.4],[2550,47.9],[3400,43.3],[4250,41.1],[5100,39.7],[5950,39.5],[6800,36.3],[7650,36.2],[8450,34.2],[9300,34.1],[10150,32.5],[11000,32.3],[11850,32.3],[12700,31.7],[13550,29.2],[14400,29.0],[15250,28.5],[16100,28.2],[16950,27.6],[17800,27.6],[18650,27.6],[19500,27.5],[20350,26.5],[21200,26.5],[22050,24.7],[22900,24.4],[23750,24.1],[24600,23.6],[25400,22.4],[26250,22.2],[27100,21.3],[27950,20.8],[28800,20.1],[29650,19.8],[30500,19.4],[31350,19.4],[32200,19.4],[33050,19.3],[33900,19.3],[34750,18.7],[35600,18.4],[36450,18.1],[37300,16.0],[38150,16.0],[39000,16.0],[39850,14.9],[40700,14.3],[41550,14.2],[42350,13.8],[43200,13.1],[44050,12.6],[44900,12.2],[45750,12.2],[46600,11.8],[47450,11.3],[48300,11.3],[49150,11.3],[50000,10.1]],"BB":[[0,118.0],[850,61.2],[1700,52.4],[2550,50.0],[3400,44.4],[4250,42.5],[5100,40.4],[5950,38.8],[6800,38.6],[7650,36.2],[8450,34.8],[9300,34.0],[10150,32.8],[11000,32.7],[11850,31.8],[12700,31.0],[13550,30.3],[14400,29.2],[15250,29.2],[16100,29.1],[16950,28.6],[17800,27.6],[18650,26.7],[19500,25.9],[20350,25.6],[21200,24.9],[22050,24.9],[22900,24.5],[23750,23.1],[24600,21.5],[25400,21.5],[26250,21.4],[27100,21.4],[27950,19.5],[28800,19.5],[29650,18.7],[30500,17.1],[31350,17.1],[32200,17.1],[33050,16.3],[33900,15.6],[34750,14.9],[35600,14.6],[36450,14.3],[37300,14.3],[38150,14.0],[39000,13.9],[39850,11.9],[40700,11.9],[41550,11.0],[42350,10.4],[43200,10.4],[44050,10.4],[44900,9.6],[45750,7.0],[46600,6.88],[47450,5.69],[48300,4.37],[49150,3.98],[50000,3.98]],"JADE":[[0,114.0],[850,51.1],[1700,37.5],[2550,31.4],[3400,24.9],[4250,20.5],[5100,14.7],[5950,11.7],[6800,8.54],[7650,6.29],[8450,4.42],[9300,2.59],[10150,1.27],[11000,0.508],[11850,0.158],[12700,0.0489],[13550,0.0169],[14400,0.00319],[15250,0.000921],[16100,0.000231],[16950,4.57e-05],[17800,1.22e-05],[18650,3.04e-06],[19500,6.11e-07],[20350,1.57e-07],[21200,3.93e-08],[22050,9.4e-09],[22900,2.44e-09],[23750,6.59e-10],[24600,1.26e-10],[25400,4.15e-11],[26250,7.33e-12],[27100,2.16e-12],[27950,1e-12],[28800,1e-12],[29650,1e-12],[30500,1e-12],[31350,1e-12],[32200,1e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]],"BB-RCA":[[0,116.0],[850,54.8],[1700,39.7],[2550,31.8],[3400,25.4],[4250,19.6],[5100,14.6],[5950,11.1],[6800,8.05],[7650,5.47],[8450,3.59],[9300,1.69],[10150,0.669],[11000,0.167],[11850,0.046],[12700,0.0113],[13550,0.00285],[14400,0.000905],[15250,0.000225],[16100,5.28e-05],[16950,1.24e-05],[17800,3.63e-06],[18650,9.1e-07],[19500,1.89e-07],[20350,4.48e-08],[21200,1.34e-08],[22050,3.08e-09],[22900,6.06e-10],[23750,1.84e-10],[24600,4.49e-11],[25400,1.22e-11],[26250,2.44e-12],[27100,1e-12],[27950,1e-12],[28800,1e-12],[29650,1e-12],[30500,1e-12],[31350,1e-12],[32200,1e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]]},"Schwefel":{"DE":[[0,2840.0],[850,2240.0],[1700,2010.0],[2550,1840.0],[3400,1670.0],[4250,1550.0],[5100,1480.0],[5950,1380.0],[6800,1290.0],[7650,1130.0],[8450,1020.0],[9300,907.0],[10150,696.0],[11000,507.0],[11850,275.0],[12700,159.0],[13550,120.0],[14400,63.7],[15250,12.1],[16100,1.34],[16950,0.352],[17800,0.072],[18650,0.0105],[19500,0.00231],[20350,0.000296],[21200,5.64e-05],[22050,1.01e-05],[22900,1.84e-06],[23750,2.87e-07],[24600,4.44e-08],[25400,9.37e-09],[26250,1.34e-09],[27100,3.47e-10],[27950,5.28e-11],[28800,1e-12],[29650,1e-12],[30500,1e-12],[31350,1e-12],[32200,1e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]],"BB":[[0,2840.0],[850,2240.0],[1700,2020.0],[2550,1870.0],[3400,1690.0],[4250,1570.0],[5100,1480.0],[5950,1350.0],[6800,1240.0],[7650,1020.0],[8450,922.0],[9300,819.0],[10150,709.0],[11000,551.0],[11850,551.0],[12700,387.0],[13550,213.0],[14400,119.0],[15250,118.0],[16100,118.0],[16950,118.0],[17800,118.0],[18650,118.0],[19500,25.6],[20350,2.16],[21200,0.325],[22050,0.05],[22900,0.0122],[23750,0.00241],[24600,0.00046],[25400,4.67e-05],[26250,3.22e-05],[27100,7.84e-06],[27950,1.79e-06],[28800,4.54e-07],[29650,7.41e-08],[30500,2.23e-08],[31350,3.31e-09],[32200,1.24e-09],[33050,1.91e-10],[33900,8.09e-11],[34750,2.73e-11],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]],"JADE":[[0,2820.0],[850,1870.0],[1700,1430.0],[2550,1130.0],[3400,851.0],[4250,595.0],[5100,361.0],[5950,175.0],[6800,60.1],[7650,19.4],[8450,6.7],[9300,1.88],[10150,0.378],[11000,0.0884],[11850,0.0213],[12700,0.00604],[13550,0.00136],[14400,0.000387],[15250,8.92e-05],[16100,1.67e-05],[16950,4.25e-06],[17800,9.68e-07],[18650,2.57e-07],[19500,6.15e-08],[20350,1.27e-08],[21200,3.21e-09],[22050,8.19e-10],[22900,1.74e-10],[23750,3.55e-11],[24600,1.82e-12],[25400,1e-12],[26250,1e-12],[27100,1e-12],[27950,1e-12],[28800,1e-12],[29650,1e-12],[30500,1e-12],[31350,1e-12],[32200,1e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]],"BB-RCA":[[0,2830.0],[850,1780.0],[1700,1300.0],[2550,876.0],[3400,543.0],[4250,246.0],[5100,73.3],[5950,14.7],[6800,4.08],[7650,0.73],[8450,0.21],[9300,0.0384],[10150,0.00619],[11000,0.00155],[11850,0.000366],[12700,7.85e-05],[13550,1.68e-05],[14400,4.14e-06],[15250,6.18e-07],[16100,2e-07],[16950,3.96e-08],[17800,1.17e-08],[18650,2.23e-09],[19500,5.15e-10],[20350,1.3e-10],[21200,2.82e-11],[22050,1.82e-12],[22900,1e-12],[23750,1e-12],[24600,1e-12],[25400,1e-12],[26250,1e-12],[27100,1e-12],[27950,1e-12],[28800,1e-12],[29650,1e-12],[30500,1e-12],[31350,1e-12],[32200,1e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]]},"Rosenbrock":{"DE":[[0,26600000.0],[850,400000.0],[1700,18600.0],[2550,1460.0],[3400,273.0],[4250,75.7],[5100,28.0],[5950,12.9],[6800,8.91],[7650,7.65],[8450,6.68],[9300,6.18],[10150,5.73],[11000,5.5],[11850,5.35],[12700,5.18],[13550,5.04],[14400,4.92],[15250,4.86],[16100,4.81],[16950,4.78],[17800,4.74],[18650,4.71],[19500,4.69],[20350,4.67],[21200,4.66],[22050,4.58],[22900,4.51],[23750,4.46],[24600,4.45],[25400,4.43],[26250,4.41],[27100,4.38],[27950,4.35],[28800,4.31],[29650,4.29],[30500,4.26],[31350,4.25],[32200,4.24],[33050,4.24],[33900,4.23],[34750,4.22],[35600,4.2],[36450,4.19],[37300,4.16],[38150,4.14],[39000,4.12],[39850,4.1],[40700,4.1],[41550,4.09],[42350,4.09],[43200,4.06],[44050,4.03],[44900,4.0],[45750,3.98],[46600,3.98],[47450,3.98],[48300,3.98],[49150,3.98],[50000,3.98]],"BB":[[0,31100000.0],[850,114000.0],[1700,2260.0],[2550,213.0],[3400,44.8],[4250,16.6],[5100,9.91],[5950,8.13],[6800,6.95],[7650,6.63],[8450,6.22],[9300,5.91],[10150,5.63],[11000,5.41],[11850,5.27],[12700,5.1],[13550,4.95],[14400,4.85],[15250,4.78],[16100,4.72],[16950,4.57],[17800,4.38],[18650,4.26],[19500,4.24],[20350,4.22],[21200,4.11],[22050,4.0],[22900,3.98],[23750,3.96],[24600,3.94],[25400,3.92],[26250,3.89],[27100,3.88],[27950,3.85],[28800,3.78],[29650,3.67],[30500,3.5],[31350,3.41],[32200,3.36],[33050,3.33],[33900,3.33],[34750,3.31],[35600,3.3],[36450,3.27],[37300,3.24],[38150,3.21],[39000,3.18],[39850,3.16],[40700,3.13],[41550,3.09],[42350,3.06],[43200,3.04],[44050,3.03],[44900,3.02],[45750,3.0],[46600,2.97],[47450,2.96],[48300,2.95],[49150,2.94],[50000,2.93]],"JADE":[[0,31600000.0],[850,61200.0],[1700,1500.0],[2550,159.0],[3400,44.7],[4250,15.4],[5100,9.03],[5950,7.57],[6800,6.82],[7650,6.19],[8450,5.71],[9300,5.23],[10150,4.8],[11000,4.27],[11850,3.88],[12700,3.31],[13550,2.62],[14400,1.98],[15250,1.19],[16100,0.431],[16950,0.148],[17800,0.0233],[18650,0.00239],[19500,0.000215],[20350,1.77e-05],[21200,1.03e-06],[22050,6.79e-08],[22900,4.32e-09],[23750,2.49e-10],[24600,2.36e-11],[25400,1.33e-12],[26250,1e-12],[27100,1e-12],[27950,1e-12],[28800,1e-12],[29650,1e-12],[30500,1e-12],[31350,1e-12],[32200,1e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]],"BB-RCA":[[0,26700000.0],[850,73200.0],[1700,1780.0],[2550,222.0],[3400,69.7],[4250,28.3],[5100,13.8],[5950,9.05],[6800,7.49],[7650,6.91],[8450,6.44],[9300,6.05],[10150,5.74],[11000,5.39],[11850,4.94],[12700,4.63],[13550,4.23],[14400,4.0],[15250,3.3],[16100,2.7],[16950,2.38],[17800,1.63],[18650,1.21],[19500,0.688],[20350,0.395],[21200,0.258],[22050,0.13],[22900,0.0534],[23750,0.0143],[24600,0.0015],[25400,0.000137],[26250,2.97e-05],[27100,4.9e-06],[27950,2.91e-07],[28800,1.96e-08],[29650,2.93e-09],[30500,2.02e-10],[31350,9.75e-12],[32200,1.9e-12],[33050,1e-12],[33900,1e-12],[34750,1e-12],[35600,1e-12],[36450,1e-12],[37300,1e-12],[38150,1e-12],[39000,1e-12],[39850,1e-12],[40700,1e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]]},"Griewank":{"DE":[[0,125.0],[850,14.8],[1700,3.56],[2550,1.5],[3400,1.06],[4250,0.867],[5100,0.73],[5950,0.684],[6800,0.627],[7650,0.588],[8450,0.564],[9300,0.538],[10150,0.522],[11000,0.494],[11850,0.48],[12700,0.451],[13550,0.441],[14400,0.434],[15250,0.424],[16100,0.405],[16950,0.397],[17800,0.381],[18650,0.371],[19500,0.369],[20350,0.369],[21200,0.332],[22050,0.327],[22900,0.302],[23750,0.281],[24600,0.263],[25400,0.263],[26250,0.249],[27100,0.229],[27950,0.212],[28800,0.188],[29650,0.153],[30500,0.13],[31350,0.108],[32200,0.0864],[33050,0.0615],[33900,0.0517],[34750,0.0517],[35600,0.0517],[36450,0.0371],[37300,0.0271],[38150,0.0271],[39000,0.027],[39850,0.0246],[40700,0.0246],[41550,0.0222],[42350,0.0222],[43200,0.0222],[44050,0.0222],[44900,0.0222],[45750,0.0222],[46600,0.0221],[47450,0.0218],[48300,0.0218],[49150,0.0197],[50000,0.0197]],"BB":[[0,120.0],[850,12.3],[1700,2.84],[2550,1.25],[3400,1.01],[4250,0.812],[5100,0.694],[5950,0.63],[6800,0.579],[7650,0.546],[8450,0.517],[9300,0.507],[10150,0.471],[11000,0.446],[11850,0.438],[12700,0.433],[13550,0.411],[14400,0.382],[15250,0.375],[16100,0.349],[16950,0.302],[17800,0.274],[18650,0.249],[19500,0.217],[20350,0.2],[21200,0.154],[22050,0.154],[22900,0.135],[23750,0.118],[24600,0.108],[25400,0.0869],[26250,0.073],[27100,0.0513],[27950,0.0483],[28800,0.0452],[29650,0.0393],[30500,0.0382],[31350,0.0344],[32200,0.032],[33050,0.032],[33900,0.0277],[34750,0.0271],[35600,0.027],[36450,0.0246],[37300,0.0246],[38150,0.0246],[39000,0.0246],[39850,0.0246],[40700,0.0246],[41550,0.0222],[42350,0.0222],[43200,0.0172],[44050,0.0172],[44900,0.0172],[45750,0.0172],[46600,0.0172],[47450,0.0172],[48300,0.0172],[49150,0.0172],[50000,0.0172]],"JADE":[[0,129.0],[850,7.04],[1700,1.5],[2550,0.956],[3400,0.808],[4250,0.687],[5100,0.528],[5950,0.444],[6800,0.373],[7650,0.306],[8450,0.266],[9300,0.215],[10150,0.158],[11000,0.134],[11850,0.106],[12700,0.0775],[13550,0.0648],[14400,0.0509],[15250,0.0374],[16100,0.0306],[16950,0.0279],[17800,0.0197],[18650,0.0181],[19500,0.0135],[20350,0.0107],[21200,0.00985],[22050,0.00759],[22900,0.00387],[23750,0.00218],[24600,0.00128],[25400,0.000837],[26250,0.000626],[27100,0.000253],[27950,0.000149],[28800,8.75e-05],[29650,4.58e-05],[30500,1.98e-05],[31350,9.26e-06],[32200,4.03e-06],[33050,2.17e-06],[33900,1.19e-06],[34750,5.88e-07],[35600,2.58e-07],[36450,1.42e-07],[37300,9.33e-08],[38150,4.31e-08],[39000,2.42e-08],[39850,9.64e-09],[40700,4.2e-09],[41550,2.74e-09],[42350,1.09e-09],[43200,4.73e-10],[44050,3.06e-10],[44900,6.87e-11],[45750,4.1e-11],[46600,1.89e-11],[47450,1.05e-11],[48300,3.64e-12],[49150,1.23e-12],[50000,1e-12]],"BB-RCA":[[0,135.0],[850,6.68],[1700,1.43],[2550,1.0],[3400,0.775],[4250,0.629],[5100,0.541],[5950,0.469],[6800,0.386],[7650,0.328],[8450,0.305],[9300,0.237],[10150,0.181],[11000,0.154],[11850,0.121],[12700,0.0956],[13550,0.0815],[14400,0.0655],[15250,0.0553],[16100,0.0441],[16950,0.0343],[17800,0.0246],[18650,0.0185],[19500,0.0155],[20350,0.0121],[21200,0.00733],[22050,0.00453],[22900,0.00208],[23750,0.00131],[24600,0.000772],[25400,0.000565],[26250,0.000333],[27100,0.000143],[27950,8.28e-05],[28800,3.94e-05],[29650,1.81e-05],[30500,7.23e-06],[31350,2.2e-06],[32200,8.34e-07],[33050,6.2e-07],[33900,1.97e-07],[34750,8.69e-08],[35600,1.81e-08],[36450,3.63e-09],[37300,1.18e-09],[38150,2.62e-10],[39000,8.17e-11],[39850,1.44e-11],[40700,2.93e-12],[41550,1e-12],[42350,1e-12],[43200,1e-12],[44050,1e-12],[44900,1e-12],[45750,1e-12],[46600,1e-12],[47450,1e-12],[48300,1e-12],[49150,1e-12],[50000,1e-12]]}}};
+
+function sup(n){var m={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};return String(n).split("").map(function(c){return m[c]}).join("")}
+/* gráfico de líneas genérico (SVG, con animación de trazo) */
+function LC(id,o){
+  var W=o.W,H=o.H,pl=o.pad[0],pr=o.pad[1],pt=o.pad[2],pb=o.pad[3];
+  var fx=function(v){var a=o.xlog?Math.log10(v):v,lo=o.xlog?Math.log10(o.xr[0]):o.xr[0],hi=o.xlog?Math.log10(o.xr[1]):o.xr[1];return pl+(a-lo)/(hi-lo)*(W-pl-pr)};
+  var fy=function(v){var a=o.ylog?Math.log10(Math.max(v,1e-300)):v,lo=o.ylog?Math.log10(o.yr[0]):o.yr[0],hi=o.ylog?Math.log10(o.yr[1]):o.yr[1];return H-pb-(a-lo)/(hi-lo)*(H-pt-pb)};
+  var h="";
+  o.yt.forEach(function(t){h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+fy(t).toFixed(1)+'" y2="'+fy(t).toFixed(1)+'" stroke="#26335a" stroke-width="1"/><text x="'+(pl-5)+'" y="'+(fy(t)+3.5).toFixed(1)+'" fill="#7d8bb5" font-size="'+(o.fs||13)+'" text-anchor="end">'+(o.ylog?"10"+sup(Math.round(Math.log10(t))):t)+'</text>'});
+  o.xt.forEach(function(t){h+='<text x="'+fx(t).toFixed(1)+'" y="'+(H-pb+13)+'" fill="#7d8bb5" font-size="'+(o.fs||13)+'" text-anchor="middle">'+(o.xf?o.xf(t):t)+'</text>'});
+  if(o.xl)h+='<text x="'+((pl+W-pr)/2)+'" y="'+(H-2)+'" fill="#9aa8cf" font-size="'+(o.fs||13)+'" text-anchor="middle">'+o.xl+'</text>';
+  (o.hl||[]).forEach(function(l){h+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+fy(l.y).toFixed(1)+'" y2="'+fy(l.y).toFixed(1)+'" stroke="'+l.c+'" stroke-width="1.5" stroke-dasharray="5 4"/>'+(l.t?'<text x="'+(W-pr-3)+'" y="'+(fy(l.y)-4).toFixed(1)+'" fill="'+l.c+'" font-size="'+(o.fs||13)+'" text-anchor="end">'+l.t+'</text>':'')});
+  o.series.forEach(function(s_,k){
+    var d="";s_.d.forEach(function(p,j){d+=(j?"L":"M")+fx(p[0]).toFixed(1)+" "+fy(p[1]).toFixed(1)});
+    h+='<path class="ln" pathLength="1" d="'+d+'" stroke="'+s_.c+'" stroke-width="'+(s_.w||2)+'" style="transition-delay:'+(k*.25)+'s"/>';
+    if(s_.t){var p=s_.d[s_.d.length-1];h+='<text x="'+(fx(p[0])-4).toFixed(1)+'" y="'+(fy(p[1])+(s_.dy||-6)).toFixed(1)+'" fill="'+s_.c+'" font-size="'+(o.fs||13)+'" font-weight="700" text-anchor="end">'+s_.t+'</text>'}
+  });
+  $(id).innerHTML=h;
+}
+function legend(id,items){$(id).innerHTML=items.map(function(i){return '<span style="--c:'+i[1]+'">'+i[0]+'</span>'}).join("")}
+/* ventaja selectiva */
+LC("#svgAdv",{W:420,H:215,pad:[38,12,10,30],xlog:1,xr:[1,500],yr:[0.9,2.0],yt:[1,1.5,2],xt:[1,10,100],xl:"Generación",series:[
+  {d:CD.adv["BB"],c:"#60a5fa",w:2.5,t:"ruleta de BB: tiende a 1",dy:16},{d:CD.adv["BB-R"],c:"#4ade80",w:2.5,t:"ranking: 1.84",dy:-7}]});
+legend("#lgAdv",[["Ruleta de BB","#60a5fa"],["Ranking (R)","#4ade80"]]);
+/* CR aprendido */
+LC("#svgCR",{W:420,H:250,pad:[38,12,10,32],xr:[0,500],yr:[0,1],yt:[0,.25,.5,.75,1],xt:[0,100,200,300,400,500],xl:"Generación",hl:[{y:.9,c:"#60a5fa",t:"BB: CR fijo = 0.9"}],series:[
+  {d:CD.cr["Rastrigin"],c:"#fb923c",w:3,t:"Rastrigin (separable)",dy:28},{d:CD.cr["Rastrigin-R"],c:"#a78bfa",w:3,t:"Rastrigin rotada",dy:-20}]});
+legend("#lgCR",[["BB-RCA en Rastrigin","#fb923c"],["BB-RCA en Rastrigin rotada","#a78bfa"],["BB (fijo)","#60a5fa"]]);
+/* diversidad */
+LC("#svgDiv",{W:420,H:175,pad:[46,22,8,28],xlog:1,xr:[1,1000],ylog:1,yr:[1e-9,1],yt:[1e-8,1e-6,1e-4,1e-2],xt:[1,10,100,1000],xl:"Generación",fs:12,series:[
+  {d:CD.div["BB"],c:"#60a5fa",w:2},{d:CD.div["BB+R+C"],c:"#f87171",w:2.5},{d:CD.div["BB-RCA"],c:"#fb923c",w:2.5}]});
+legend("#lgDiv",[["BB: 47 % de éxito","#60a5fa"],["BB+R+C sin A: 7 %","#f87171"],["BB-RCA: 97 %","#fb923c"]]);
+/* convergencia 2x2 */
+(function(){
+  var cols={"DE":"#94a3b8","BB":"#60a5fa","JADE":"#f472b6","BB-RCA":"#fb923c"},h="";
+  ["Rastrigin","Schwefel","Rosenbrock","Griewank"].forEach(function(f,i){
+    h+='<div class="cw"><div class="ct"><b>'+f+'</b></div><svg id="sc'+i+'" viewBox="0 0 220 125"></svg></div>';
+  });
+  $("#convgrid").innerHTML=h;
+  ["Rastrigin","Schwefel","Rosenbrock","Griewank"].forEach(function(f,i){
+    var all=[];["DE","BB","JADE","BB-RCA"].forEach(function(a){CD.cv[f][a].forEach(function(p){all.push(p[1])})});
+    var lo=1e-12,hi=Math.pow(10,Math.ceil(Math.log10(Math.max.apply(null,all)))),yt=[];
+    for(var e=-12;e<=Math.log10(hi);e+=6)yt.push(Math.pow(10,e));
+    LC("#sc"+i,{W:220,H:125,pad:[44,10,6,30],ylog:1,yr:[lo,hi],yt:yt,xr:[0,50000],xt:[0,25000,50000],xf:function(v){return v/1000},xl:"miles de evaluaciones",fs:11,series:
+      ["DE","BB","JADE","BB-RCA"].map(function(a){return {d:CD.cv[f][a],c:cols[a],w:a==="BB-RCA"?2.6:1.4}})});
+  });
+})();
+/* errores de BB: artículo frente a réplica */
+(function(){
+  var R=[["Ackley 2D",0.0588,0.135],["Beale",0.0551,0.0425],["Camel 3 jorobas",3.2e-5,1.6e-4],["Sphere 2D",1.4e-5,2.2e-4]],h="";
+  function w(v){return Math.max(2,(Math.log10(v)+5.2)/5.2*86)}
+  function fm(v){var e=Math.floor(Math.log10(v)),m=v/Math.pow(10,e);return v>=0.01?v.toFixed(3):(m.toFixed(1)+"×10"+sup(e))}
+  R.forEach(function(r){h+='<div class="rb"><span class="lb">'+r[0]+'</span><div class="two"><div class="t"><i style="--w:'+w(r[1])+'%;background:#94a3b8"></i><em style="--w:'+w(r[1])+'%">'+fm(r[1])+'</em></div><div class="t"><i style="--w:'+w(r[2])+'%;background:#60a5fa"></i><em style="--w:'+w(r[2])+'%">'+fm(r[2])+'</em></div></div></div>'});
+  $("#repbars").innerHTML=h;
+})();
+/* probabilidades de selección */
+(function(){
+  function stk(el,v,c){$(el).innerHTML=v.map(function(x,i){return '<i style="width:'+x+'%;background:'+c[i]+'">'+x+' %</i>'}).join("")}
+  stk("#stk1",[25,25,25,25],["#60a5fa","#7db6fb","#60a5fa","#7db6fb"]);
+  stk("#stk2",[48,24,16,12],["#4ade80","#6ee79a","#8defb4","#b1f5cb"]);
+})();
+/* éxito global */
+(function(){
+  var it=[["DE",48,"#94a3b8"],["BB",47,"#60a5fa"],["BB-RCA",81,"#fb923c"],["JADE",85,"#f472b6"]],h="";
+  it.forEach(function(r){h+='<div class="mb"><span class="lb">'+r[0]+'</span><div class="tr"><i style="--w:'+r[1]+'%;background:'+r[2]+'"></i></div><b class="v">'+r[1]+' %</b></div>'});
+  $("#gbars").innerHTML=h;
+})();
+
+/* ===== Red BA ===== */
+var NET=(function(){
+  var N=50,m=2,R=rng(2602755),ed=[],deg=[],i,j;
+  for(i=0;i<3;i++)deg[i]=2;ed.push([0,1],[0,2],[1,2]);
+  for(i=3;i<N;i++){
+    var tg=[],tot=deg.reduce(function(a,b){return a+b},0);
+    while(tg.length<m){var r=R()*tot,s=0,k=0;for(k=0;k<i;k++){s+=deg[k];if(r<s)break}if(k>=i)k=i-1;if(tg.indexOf(k)<0)tg.push(k)}
+    deg[i]=0;tg.forEach(function(t){ed.push([i,t]);deg[t]++;deg[i]++});
+  }
+  var W=420,H=330,x=[],y=[];
+  for(i=0;i<N;i++){var a=2*Math.PI*i/N;x.push(W/2+130*Math.cos(a)+(R()-.5)*20);y.push(H/2+110*Math.sin(a)+(R()-.5)*20)}
+  var kk=Math.sqrt(W*H/N)*0.62;
+  for(var it=0;it<320;it++){
+    var dx=[],dy=[];for(i=0;i<N;i++){dx[i]=0;dy[i]=0}
+    for(i=0;i<N;i++)for(j=i+1;j<N;j++){var ex=x[i]-x[j],ey=y[i]-y[j],d=Math.sqrt(ex*ex+ey*ey)+.01,f=kk*kk/d;dx[i]+=ex/d*f;dy[i]+=ey/d*f;dx[j]-=ex/d*f;dy[j]-=ey/d*f}
+    ed.forEach(function(e){var a=e[0],b=e[1],ex=x[a]-x[b],ey=y[a]-y[b],d=Math.sqrt(ex*ex+ey*ey)+.01,f=d*d/kk;dx[a]-=ex/d*f;dy[a]-=ey/d*f;dx[b]+=ex/d*f;dy[b]+=ey/d*f});
+    var temp=14*(1-it/320)+.5;
+    for(i=0;i<N;i++){dx[i]+=(W/2-x[i])*.08;dy[i]+=(H/2-y[i])*.08;var dl=Math.sqrt(dx[i]*dx[i]+dy[i]*dy[i])+.01,s2=Math.min(dl,temp);x[i]=Math.min(W-14,Math.max(14,x[i]+dx[i]/dl*s2));y[i]=Math.min(H-14,Math.max(14,y[i]+dy[i]/dl*s2))}
+  }
+  var byDeg=deg.map(function(d,i){return i}).sort(function(a,b){return deg[b]-deg[a]});
+  var perm=[];for(i=0;i<N;i++)perm.push(i+1);
+  for(i=N-1;i>0;i--){j=Math.floor(R()*(i+1));var t=perm[i];perm[i]=perm[j];perm[j]=t}
+  var cpl=[];byDeg.forEach(function(node,pos){cpl[node]=pos+1});
+  return {N:N,ed:ed,deg:deg,x:x,y:y,rnd:perm,cpl:cpl,byDeg:byDeg};
+})();
+(function(){
+  var h="";
+  NET.ed.forEach(function(e){h+='<line x1="'+NET.x[e[0]].toFixed(1)+'" y1="'+NET.y[e[0]].toFixed(1)+'" x2="'+NET.x[e[1]].toFixed(1)+'" y2="'+NET.y[e[1]].toFixed(1)+'"/>'});
+  for(var i=0;i<NET.N;i++)h+='<circle id="nd'+i+'" cx="'+NET.x[i].toFixed(1)+'" cy="'+NET.y[i].toFixed(1)+'" r="'+(3+NET.deg[i]*0.85).toFixed(1)+'" fill="#3a6a8f" stroke="#0a0f1f" stroke-width="1"/>';
+  $("#netsvg").innerHTML=h;
+})();
+var netMode=-1;
+function setNet(m){
+  if(m===netMode)return;netMode=m;
+  var rk=m?NET.cpl:NET.rnd,top5=0;
+  for(var i=0;i<NET.N;i++){
+    var c=$("#nd"+i),r=rk[i];
+    c.setAttribute("fill",r<=5?"#fb923c":"hsl(205,38%,"+(24+(50-r)*0.42).toFixed(0)+"%)");
+    c.setAttribute("stroke",r<=5?"#fff":"#0a0f1f");
+    if(r<=5&&NET.byDeg.indexOf(i)<5)top5++;
+  }
+  $("#netcap").innerHTML=m?"Los 5 mejores (naranja) ocupan los 5 hubs: <b>"+top5+"/5</b>. Exposición a la élite ε: <b style='color:#a78bfa'>0.14 → 0.51</b>.":"Asignación al azar: solo <b>"+top5+"/5</b> de los mejores están en hubs. ε = <b>0.14</b>.";
+}
+
+/* ===== Columna narrativa ===== */
+var cur=-1;
+function renderC(i){
+  var p=PH[i],h='<div class="tag">'+p.tag+'</div><h2>'+p.title+'</h2>'+(p.eq?'<div class="eqb">'+p.eq+'</div>':'')+'<div class="bl">';
+  p.b.forEach(function(b){h+='<p class="'+b[0]+'"><b class="lab">'+b[1]+'</b>'+b[2]+'</p>'});
+  h+='</div><div class="stat"><b>'+p.st[0]+'</b><span>'+p.st[1]+'</span></div>';
+  var c=$("#colC");c.classList.remove("anim");c.innerHTML=h;void c.offsetWidth;c.classList.add("anim");
+}
+
+/* ===== Motor ===== */
+var seg=$("#seg"),elapsed=0,playing=false,last=0;
+PH.forEach(function(p,i){var b=document.createElement("button");b.innerHTML='<i></i><span>'+p.n+'</span>';b.addEventListener("click",function(){goto(i)});seg.appendChild(b)});
+function goto(i){i=Math.max(0,Math.min(PH.length-1,i));elapsed=START[i]+0.01;enter(i)}
+function enter(i){
+  if(i===cur)return;
+  cur=i;var p=PH[i];
+  renderC(i);
+  $$("#seg button").forEach(function(b,k){b.classList.toggle("on",k===i)});
+  $("#pR").classList.toggle("on",p.pl.indexOf("R")>=0);$("#pC").classList.toggle("on",p.pl.indexOf("C")>=0);$("#pA").classList.toggle("on",p.pl.indexOf("A")>=0);
+  $("#vBars").classList.toggle("on",p.view==="bars");$("#vClaims").classList.toggle("on",p.view==="claims");
+  $("#legA").style.visibility=p.view==="bars"?"visible":"hidden";
+  $$(".mod").forEach(function(m){m.classList.toggle("on",m.id===p.mod)});
+  $("#bh").textContent=p.bh;
+  setVariant(p.vi,i);
+  setTraj(p.tr,!!p.all);
+  $$(".cw").forEach(function(c){c.classList.remove("draw")});
+  if(i===0){setNet(0);$("#netsvg").style.maxHeight="62%";$("#lim").style.display="grid";$("#netcap").style.display="none";$("#cwDiv").style.display="none";$$("#lim div").forEach(function(d){d.classList.remove("on")})}
+  if(i===3){setNet(0);$("#netsvg").style.maxHeight="33%";$("#lim").style.display="none";$("#netcap").style.display="block";$("#cwDiv").style.display="block"}
+  setTimeout(function(){if(cur!==i)return;$$("#"+p.mod+" .cw").forEach(function(c){c.classList.add("draw")});if(i===1)$("#cwRep").classList.add("draw")},120);
+  if(i===1){$$(".cl").forEach(function(c){c.classList.remove("show")});$("#cc").textContent="0"}
+}
+function tick(now){
+  var dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){elapsed+=dt;if(elapsed>=TOTAL){elapsed=TOTAL-.001;setPlay(false)}}
+  var idx=0;for(var k=0;k<PH.length;k++)if(elapsed>=START[k])idx=k;
+  enter(idx);
+  var t=elapsed-START[cur];
+  /* efectos por fase */
+  if(cur===0){$$("#lim div").forEach(function(d,i){d.classList.toggle("on",t>2.5+i*3)})}
+  if(cur===1){var q=Math.floor((t-1)/2.4)+1;$$(".cl").forEach(function(c,i){c.classList.toggle("show",i<q)});$("#cc").textContent=q>=1?"1":"0"}
+  if(cur===3){setNet(t>4?1:0)}
+  /* números suavizados */
+  var f=Math.min(1,dt*4);
+  for(var i=0;i<8;i++){disp[i]+=(tgt[i]-disp[i])*f;$("#n"+i).textContent=Math.round(disp[i])}
+  kdisp+=(ktgt-kdisp)*f;$("#kn").textContent=Math.round(kdisp);
+  $("#clock").textContent=mmss(elapsed);
+  $("#topfill").style.width=(elapsed/TOTAL*100)+'%';
+  $$("#seg button i").forEach(function(b,k){var fr=elapsed>=START[k]+PH[k].dur?1:(elapsed>START[k]?(elapsed-START[k])/PH[k].dur:0);b.style.width=(fr*100)+'%'});
+  requestAnimationFrame(tick);
+}
+function setPlay(p){playing=p;$("#play").textContent=p?"❚❚ Pausa":(elapsed>=TOTAL-.01?"↺ Reiniciar":"▶ Seguir")}
+$("#play").addEventListener("click",function(){
+  if(elapsed>=TOTAL-.01){elapsed=0;cur=-1;curVi=-1}
+  setPlay(!playing)});
+$("#prev").addEventListener("click",function(){goto(cur-1)});
+$("#next").addEventListener("click",function(){goto(cur+1)});
+$("#fs").addEventListener("click",function(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}});
+document.addEventListener("keydown",function(e){
+  if(e.code==="Space"){e.preventDefault();$("#play").click()}
+  else if(e.key==="ArrowRight")$("#next").click();
+  else if(e.key==="ArrowLeft")$("#prev").click();
+  else if(e.key==="f"||e.key==="F")$("#fs").click();
+});
+$("#goPlay").addEventListener("click",function(){
+  $("#intro").classList.add("hide");elapsed=0;cur=-1;curVi=-1;setPlay(false);enter(0);
+  var c=$("#count"),n=$("#cnum"),k=3;c.classList.add("show");
+  (function step(){
+    n.textContent=k;n.style.animation="none";void n.offsetWidth;n.style.animation="";
+    if(k>0){k--;setTimeout(step,900)}else{c.classList.remove("show");setPlay(true)}
+  })();
+});
+$("#goFree").addEventListener("click",function(){$("#intro").classList.add("hide");elapsed=0;cur=-1;curVi=-1;setPlay(false);enter(0)});
+setVariant(0,0);enter(0);last=performance.now();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
