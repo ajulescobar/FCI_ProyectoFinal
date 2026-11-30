@@ -1,4 +1,4 @@
-# BB-RCA: Evolución diferencial en red con ranking, acoplamiento y adaptación
+# BB-RCA:  modificaciones al algoritmo Barabási Best para evolución diferencial en redes libres de escala
 
 **Proyecto final · Fundamentos de Computación Inteligente**
 Maestría en Ingeniería (énfasis Ingeniería de Sistemas y Computación), Universidad del Valle (EISC)
